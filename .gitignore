@@ -1,0 +1,46 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Build & Distribution Outputs
+build/
+dist/
+*.egg-info/
+*.spec
+
+# Screenshots & Local Cache
+data/screenshots/
+.cache/
+# Runtime / generated files
+.cache/
+backup/
+*.wav
+*.mp3
+
+# Jarvis runtime data
+data/*.log
+data/*.wav
+data/*.mp3
+data/memory.json
+data/reminders.json
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local IDE / tooling
+.vscode/
+.idea/
