@@ -78,8 +78,8 @@ target_resolver  action_verification │
 ### Installation Steps
 1. Clone repository:
    ```bash
-   git clone https://github.com/your-username/jarvis.git
-   cd jarvis
+   git clone https://github.com/anuraag55-git/Repository-name-Jarvis-AI-Assistant.git
+   cd Repository-name-Jarvis-AI-Assistant
    ```
 
 2. Create virtual environment:
