@@ -17,6 +17,10 @@ The repository also contains screen OCR / vision helpers, application and system
 
 ## Voice interaction and task flow
 
+<p align="center">
+  <img src="assets/workflow-overview.svg" alt="JARVIS · WINDOWS DESKTOP ASSISTANT — workflow diagram" width="100%">
+</p>
+
 ```mermaid
 flowchart TD
   A[Microphone input] --> B[Listener / speech recognition]
