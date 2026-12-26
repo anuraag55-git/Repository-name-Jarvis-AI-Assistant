@@ -1,173 +1,174 @@
-![Project banner](assets/project-banner.svg)
+![JARVIS project banner](assets/project-banner.svg)
 
-<div align="center">
+# JARVIS — Windows Desktop Voice Assistant
 
-# JARVIS — Personal AI Assistant
+**A Python desktop assistant with wake-word listening, speech input/output, command routing, screen awareness and bounded task execution.**
 
-**A voice-controlled, computer-aware assistant for Windows**
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PySide6](https://img.shields.io/badge/PySide6-41CD52?style=for-the-badge&logo=qt&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq-LLM%20Integration-F55036?style=for-the-badge)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)
-
-</div>
-
-## Visual Identity
-
-![JARVIS application logo](assets/logo.png)
-
-The repository currently includes the application logo, but not a verified capture of the running desktop window. A real UI screenshot or screen recording should be added after capturing the application on Windows; this README does not substitute a mockup for a real capture.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![PySide6](https://img.shields.io/badge/PySide6-41CD52?logo=qt&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-LLM%20API-F55036)
+![Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4)
 
 ## Overview
 
-JARVIS is a Windows desktop assistant built around voice interaction, contextual commands and computer-aware workflows. Its PySide6 interface presents assistant states, system telemetry and multi-step task progress.
+JARVIS is a Windows-focused desktop assistant. The application combines a PySide6 interface with a background voice loop, wake-word detection, speech recognition, text-to-speech and a command layer for desktop tasks. AI-backed reasoning is used for natural-language requests; deterministic commands are routed locally where possible.
 
-The project combines command routing, task orchestration, screen intelligence, application control and safety checks to support practical desktop workflows.
+The repository also contains screen OCR / vision helpers, application and system controls, memory, reminders and a task execution layer. Capabilities depend on Windows permissions, installed applications and configured external services.
 
-## Key Capabilities
-
-### Desktop interface
-- PySide6 graphical interface with an animated assistant core
-- Visual states for listening, thinking, observing, planning, acting, verifying, success and error
-- Live clock, CPU, memory, battery and active-application information
-- Conversation transcript and task-progress display
-
-### Task orchestration
-- Multi-step task flow built around **Observe → Reason → Act → Verify**
-- Task execution limits and bounded retries
-- Pre-action observation and post-action verification
-- Target resolution for screen-based actions
-
-### Screen intelligence
-- Screen text extraction and OCR
-- Active-window and application-title detection
-- Text search and target resolution
-- Vision-assisted workflows when a compatible vision endpoint is configured
-
-### Desktop workflows
-- Browser search
-- Application launching and switching
-- Spotify playback and volume controls
-- System information queries
-- Context-aware follow-up commands
-- Memory and reminder workflows
-
-### Safety
-- Guardrails for destructive system operations
-- Explicit protection around shutdown, restart, format and delete-all operations
-- Bounded task execution and retry behavior
-
-## Architecture
+## Voice interaction and task flow
 
 ```mermaid
 flowchart TD
-    A[Voice or GUI input] --> B[Command router]
-    B --> C[Intent and context resolution]
-    C --> D[Task agent]
-    D --> E[Observe]
-    E --> F[Plan and act]
-    F --> G[Verify result]
-    G --> H[Assistant response]
-    E --> I[Screen OCR and vision]
-    F --> J[Computer and application control]
-    D --> K[Safety bounds]
-    K --> F
+  A[Microphone input] --> B[Listener / speech recognition]
+  B --> C[Wake-word detection]
+  C -->|Wake phrase| D[Show PySide6 assistant]
+  D --> E[Command routing]
+  E --> F{Command type}
+  F -->|Deterministic| G[Local command handler]
+  F -->|Reasoning| H[Groq-backed AI brain]
+  F -->|Multi-step task| I[Observe → Reason → Act → Verify]
+  I --> J[Screen context and target resolution]
+  J --> K[Computer / app action]
+  K --> L[Action verification]
+  G --> M[Assistant response]
+  H --> M
+  L --> M
+  M --> N[Speech output]
+  N --> O[Return to wake listening]
 ```
 
-The task agent handles multi-step workflows; direct commands can use the corresponding system, application or memory handlers.
+The main loop in `main.py` creates the Qt application, starts the background wake service and connects the listener, speaker and UI state signals. The assistant can return to a hidden sleep state after inactivity or a completed command.
 
-## Technology Stack
+## Implemented capabilities
 
-| Technology | Purpose |
+- **Voice interface:** background microphone listening, wake-word recognition and spoken responses.
+- **Desktop UI:** PySide6 windows, assistant orb / status states, transcript and system-tray integration.
+- **Command routing:** deterministic handling for common app, volume, media and system-information commands, with AI-assisted reasoning for broader requests.
+- **Screen intelligence:** active-window context, OCR, text search and screen-vision helpers.
+- **Task execution:** multi-step task planning, target resolution, pre/post observations and action outcome verification.
+- **Desktop integrations:** application launch, file and folder workflows, system controls, browser search and optional Spotify controls.
+- **Personal workflow helpers:** conversation context, memory and reminders.
+- **Safety:** bounded retries and checks around destructive or high-impact system operations.
+
+## Technology
+
+| Component | Role |
 |---|---|
-| Python | Core application and orchestration |
-| PySide6 | Desktop user interface |
-| Groq API | LLM-backed reasoning |
-| OCR and screen-vision modules | Screen context extraction |
-| Windows system integrations | Desktop and system interaction |
-| Spotify integration | Optional media controls |
+| Python | Application and orchestration |
+| PySide6 | Desktop UI |
+| Groq SDK | External LLM-backed reasoning |
+| faster-whisper / sounddevice / soundfile | Speech-recognition and audio dependencies |
+| edge-tts / pygame | Speech output |
+| WinOCR and screen modules | Windows screen text extraction |
+| psutil | System telemetry |
+| Requests / DDGS | HTTP and search integrations |
+
+## Requirements
+
+- Windows 10 or Windows 11 (the code uses Windows-specific application, OCR and system integrations).
+- Python 3.10+; the repository has previously been used with Python 3.13, but compatibility should be checked against the installed audio and OCR packages.
+- Microphone and audio output.
+- Internet connection and a Groq API key for AI-backed features.
+- Optional Spotify developer credentials for Spotify API workflows.
 
 ## Installation
 
-### Prerequisites
+Clone the repository:
 
-- Windows 10 or Windows 11
-- Python 3.10 or later (the project README records testing with Python 3.13)
-- Git
-- API credentials for the integrations you intend to use
-
-### 1. Clone
-
-```bash
+```powershell
 git clone https://github.com/anuraag55-git/Repository-name-Jarvis-AI-Assistant.git
 cd Repository-name-Jarvis-AI-Assistant
 ```
 
-### 2. Create and activate a virtual environment
+Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
-```bash
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
-
-Create a local `.env` file using the repository's `.env.example` as a guide:
+Configure local credentials:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the required Groq API key and any optional integration credentials supported by the project. Keep secrets in your local environment; never commit the `.env` file.
+Set `GROQ_API_KEY` in `.env`. Spotify integration is optional; configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REDIRECT_URI` only if using those features. Keep `.env` private and never commit real credentials.
 
-### 5. Run
+## Run
 
-```bash
+From the repository root:
+
+```powershell
 python main.py
 ```
 
-Use the desktop interface to type commands or interact through the configured voice workflow.
+Allow microphone access when Windows prompts. Use the configured wake phrase or the desktop interface to submit a command. On startup, diagnostic output is written to `data/jarvis_startup.log`.
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| `main.py` | Application entry point, Qt startup and background voice engine |
+| `listener.py`, `wake_word.py` | Microphone listening and wake phrase handling |
+| `speech.py` | Text-to-speech wrapper |
+| `commands.py`, `command_router.py` | Command dispatch and deterministic classification |
+| `ai_brain.py` | LLM-backed response generation |
+| `task_agent.py`, `task_execution.py` | Multi-step task planning and execution |
+| `action_verification.py` | Outcome verification and bounded retries |
+| `screen_ocr.py`, `screen_vision.py`, `screen_control.py` | Screen context, OCR and interaction helpers |
+| `computer_control.py`, `system_control.py` | Desktop and system operations |
+| `gui/` | PySide6 interface components |
+| `memory.py`, `reminder_control.py` | Memory and reminder workflows |
+| `requirements.txt`, `.env.example` | Dependencies and configuration template |
 
 ## Testing
 
-The project includes an automated regression suite. The previously documented verification reported 123 passing tests and successful compilation of 52 Python source files. Re-run the tests against the current checkout to confirm the present status:
+The repository contains Python `unittest` modules covering task workflows, command routing, screen intelligence, memory, target resolution, computer control and action verification.
+
+Run the full available suite from the repository root:
 
 ```powershell
-$env:PYTHONIOENCODING="utf-8"
-python -m unittest test_workflows.py test_task_agent.py test_target_resolver.py test_action_verification.py test_task_execution.py test_contextual_intelligence.py test_advanced_screen_intelligence.py test_computer_control.py test_screen_1_0.py test_screen_ocr.py test_screen_vision.py test_system_commands.py test_patterns.py test_existing.py test_search_2_0.py test_memory.py test_memory_2_0.py
+$env:PYTHONIOENCODING = "utf-8"
+python -m unittest discover -p "test*.py" -v
 ```
 
-## Security and Privacy
+Some tests mock Windows and external integrations; a passing unit test does not establish that microphone, OCR, Spotify or desktop automation works on every machine. **Tests were not executed as part of this GitHub documentation pass**, so no current pass count is asserted.
 
-- Store API keys in environment variables.
-- Review optional integrations before enabling them.
-- Keep destructive operations behind confirmation and safety controls.
-- Screen access and computer control should be used only with the user's authorization.
+## Screenshots and demonstration
 
-## Known Limitations
+The repository contains application artwork in `assets/logo.png` and `assets/jarvis.ico`. These are identity assets, not screenshots of a running desktop session. A verified Windows runtime capture is not currently included; no mock interface image is presented as runtime evidence.
 
-- Some visual analysis workflows require a configured vision-capable model endpoint.
-- Spotify controls depend on an active desktop session or valid Spotify API credentials.
-- Application behavior can vary with Windows configuration, permissions and installed software.
+## Security and privacy
 
-## Future Improvements
+- Keep API keys and OAuth secrets in local environment configuration.
+- Grant microphone, screen-capture and computer-control permissions intentionally.
+- Review commands before enabling workflows that modify files or system settings.
+- Do not run the assistant with elevated privileges unless a specific operation requires it.
+- Use the confirmation and verification mechanisms for destructive operations.
 
-- Add current screenshots or a short demonstration video
-- Document voice activation and supported commands in a quick-reference guide
-- Add a configuration table for all environment variables
-- Provide platform and dependency compatibility checks
+## Known limitations
 
----
+- Windows-specific modules mean this is not a cross-platform desktop application.
+- Speech, OCR, screen vision, Spotify and AI reasoning depend on device configuration and external services.
+- Some vision workflows require a compatible configured endpoint.
+- Desktop actions can behave differently across Windows versions, display scaling and application layouts.
+- No claim of runtime verification is made by this documentation change.
 
-<div align="center">
+## Future work
 
-**JARVIS — A smarter interface for everyday desktop workflows.**
+- Add a verified Windows screen recording and setup walkthrough.
+- Document the supported wake phrase and command catalogue.
+- Add dependency compatibility checks and optional-feature diagnostics.
+- Expand end-to-end tests using controlled Windows test environments.
 
-</div>
+## Author
+
+**Popuri Anuraag** · [GitHub](https://github.com/anuraag55-git)
