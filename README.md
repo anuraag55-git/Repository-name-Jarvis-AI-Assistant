@@ -11,6 +11,12 @@
 
 </div>
 
+## Visual Identity
+
+![JARVIS application logo](assets/logo.png)
+
+The repository currently includes the application logo, but not a verified capture of the running desktop window. A real UI screenshot or screen recording should be added after capturing the application on Windows; this README does not substitute a mockup for a real capture.
+
 ## Overview
 
 JARVIS is a Windows desktop assistant built around voice interaction, contextual commands and computer-aware workflows. Its PySide6 interface presents assistant states, system telemetry and multi-step task progress.
